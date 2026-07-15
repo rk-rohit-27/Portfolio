@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rohit Kumar — Web Developer</title>
+    <meta name="description"
+        content="Portfolio of Rohit Kumar — Web Developer crafting modern web experiences with React, Next.js, and Node.js.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Noise overlay -->
+    <div class="noise"></div>
+
+    <!-- Custom cursor -->
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-follower" id="cursor-follower"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a href="#home" class="logo">
+                <span class="logo-mark"><svg width="40" height="40" viewBox="0 0 200 200"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <!-- Background square -->
+                        <rect x="10" y="10" width="180" height="180" fill="#00FF88" stroke="#0A0A0A" stroke-width="6" />
+                        <!-- The R letter, brutalist style -->
+                        <path
+                            d="M 50 50 L 50 150 L 70 150 L 70 110 L 100 110 L 130 150 L 155 150 L 120 105 C 140 100 150 85 150 70 C 150 55 135 50 115 50 Z M 70 70 L 110 70 C 125 70 130 75 130 80 C 130 88 125 92 110 92 L 70 92 Z"
+                            fill="#0A0A0A" />
+                        <!-- Accent corner mark -->
+                        <rect x="155" y="20" width="25" height="25" fill="#0A0A0A" />
+                    </svg></span>
+                <span class="logo-text">ROHIT.DEV</span>
+            </a>
+
+            <nav class="nav">
+                <a href="#about" class="nav-link"><span class="nav-marker">▸</span> About</a>
+                <a href="#stack" class="nav-link"><span class="nav-marker">▸</span> Stack</a>
+                <a href="#work" class="nav-link"><span class="nav-marker">▸</span> Work</a>
+                <a href="#contact" class="nav-link"><span class="nav-marker">▸</span> Contact</a>
+            </nav>
+
+            <div class="header-actions">
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                    <span class="theme-icon" id="themeIcon">◐</span>
+                </button>
+                <a href="mailto:rk27rohit@gmail.com" class="btn btn-primary btn-sm">
+                    <span>HIRE ME</span>
+                    <span class="btn-arrow">→</span>
+                </a>
+                <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+
+
+        </div>
+    </header>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <nav class="mobile-nav">
+            <a href="#about" class="mobile-link">About</a>
+            <a href="#stack" class="mobile-link">Stack</a>
+            <a href="#work" class="mobile-link">Work</a>
+            <a href="#contact" class="mobile-link">Contact</a>
+            <a href="mailto:rk27rohit@gmail.com" class="btn btn-primary mobile-cta">HIRE ME →</a>
+        </nav>
+    </div>
+
+    <!-- Hero -->
+    <section id="home" class="hero">
+        <div class="hero-grid-bg"></div>
+        <div class="container">
+            <div class="hero-meta">
+                <div class="hero-tag">
+                    <span class="status-dot"></span>
+                    <span>AVAILABLE FOR WORK</span>
+                </div>
+                <div class="hero-location">
+                    <span class="location-marker">●</span> INDIA / UTC+5:30
+                </div>
+            </div>
+
+            <h1 class="hero-title">
+                <span class="hero-line">I BUILD</span>
+                <span class="hero-line"><span class="highlight">DIGITAL</span></span>
+                <span class="hero-line">EXPERIENCES<span class="cursor-blink">_</span></span>
+            </h1>
+
+            <p class="hero-subtitle">
+                Web developer with 3+ years of experience crafting
+                <span class="underline">fast, accessible</span> web apps using
+                React, Next.js & Node.js.
+            </p>
+
+            <div class="hero-cta">
+                <a href="#work" class="btn btn-primary">
+                    <span>VIEW PROJECTS</span>
+                    <span class="btn-arrow">→</span>
+                </a>
+                <a href="#contact" class="btn btn-ghost">
+                    <span>GET IN TOUCH</span>
+                    <span class="btn-arrow">→</span>
+                </a>
+            </div>
+
+            <div class="hero-stats">
+                <div class="stat">
+                    <div class="stat-num">3+</div>
+                    <div class="stat-label">YEARS<br>EXPERIENCE</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-num">50+</div>
+                    <div class="stat-label">PROJECTS<br>SHIPPED</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-num">∞</div>
+                    <div class="stat-label">CUPS OF<br>COFFEE</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="scroll-indicator">
+            <span>SCROLL</span>
+            <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <!-- Marquee -->
+    <div class="marquee">
+        <div class="marquee-track">
+            <span>REACT</span><span>●</span>
+            <span>NEXT.JS</span><span>●</span>
+            <span>NODE.JS</span><span>●</span>
+            <span>MONGODB</span><span>●</span>
+            <span>JAVASCRIPT</span><span>●</span>
+            <span>WORDPRESS</span><span>●</span>
+            <span>TAILWIND</span><span>●</span>
+            <span>GSAP</span><span>●</span>
+            <span>REACT</span><span>●</span>
+            <span>NEXT.JS</span><span>●</span>
+            <span>NODE.JS</span><span>●</span>
+            <span>MONGODB</span><span>●</span>
+            <span>JAVASCRIPT</span><span>●</span>
+            <span>WORDPRESS</span><span>●</span>
+            <span>TAILWIND</span><span>●</span>
+            <span>GSAP</span><span>●</span>
+        </div>
+    </div>
+
+    <!-- About -->
+    <section id="about" class="section about">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-tag">
+                    <span class="tag-number">01</span>
+                    <span>ABOUT ME</span>
+                </div>
+                <h2 class="section-title">
+                    Get to <span class="highlight">know me</span>
+                </h2>
+            </div>
+
+            <div class="about-grid">
+                <div class="about-content">
+                    <p class="about-lead">
+                        I'm a dedicated and versatile <strong>web developer</strong> with a passion
+                        for creating efficient and user-friendly web applications.
+                    </p>
+                    <p class="about-text">
+                        With 3+ years of professional experience, I've worked with WordPress, HTML,
+                        CSS, JavaScript, React, Next.js, Node.js, and MongoDB. My journey started
+                        with curiosity about how things work — and evolved into a career where I
+                        continuously learn and adapt.
+                    </p>
+                    <p class="about-text">
+                        I thrive in collaborative environments and enjoy solving complex problems
+                        to deliver high-quality solutions.
+                    </p>
+
+                    <div class="about-tags">
+                        <span class="tag">⚡ Fast learner</span>
+                        <span class="tag">🎯 Detail-oriented</span>
+                        <span class="tag">🤝 Team player</span>
+                        <span class="tag">☕ Coffee-driven</span>
+                    </div>
+                </div>
+
+                <div class="about-card">
+                    <div class="card-header">
+                        <div class="card-dots">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <span class="card-title">~/rohit.json</span>
+                    </div>
+                    <div class="card-body">
+                        <pre><code><span class="key">"name"</span>: <span class="string">"Rohit Kumar"</span>,
+<span class="key">"role"</span>: <span class="string">"Web Developer"</span>,
+<span class="key">"location"</span>: <span class="string">"India"</span>,
+<span class="key">"experience"</span>: <span class="string">"3+ years"</span>,
+<span class="key">"available"</span>: <span class="boolean">true</span>,
+<span class="key">"coffee"</span>: <span class="string">"∞"</span>,
+<span class="key">"passion"</span>: <span class="string">"∞"</span></code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stack -->
+    <section id="stack" class="section stack">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-tag">
+                    <span class="tag-number">02</span>
+                    <span>TECH STACK</span>
+                </div>
+                <h2 class="section-title">
+                    Tools I <span class="highlight">work with</span>
+                </h2>
+            </div>
+
+            <div class="stack-grid">
+                <div class="stack-card">
+                    <div class="stack-icon">⚛️</div>
+                    <h3>Frontend</h3>
+                    <ul class="stack-list">
+                        <li>React.js</li>
+                        <li>Next.js</li>
+                        <li>JavaScript</li>
+                        <li>HTML5 & CSS3</li>
+                        <li>Tailwind CSS</li>
+                    </ul>
+                </div>
+                <div class="stack-card">
+                    <div class="stack-icon">🛠️</div>
+                    <h3>Backend</h3>
+                    <ul class="stack-list">
+                        <li>Node.js</li>
+                        <li>Express.js</li>
+                        <li>MongoDB</li>
+                        <li>REST APIs</li>
+                        <li>PHP</li>
+                    </ul>
+                </div>
+                <div class="stack-card">
+                    <div class="stack-icon">🎨</div>
+                    <h3>Design & More</h3>
+                    <ul class="stack-list">
+                        <li>WordPress</li>
+                        <li>GSAP</li>
+                        <li>Three.js</li>
+                        <li>Fabric.js</li>
+                        <li>Figma</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects -->
+    <section id="work" class="section work">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-tag">
+                    <span class="tag-number">03</span>
+                    <span>SELECTED WORK</span>
+                </div>
+                <h2 class="section-title">
+                    Recent <span class="highlight">projects</span>
+                </h2>
+            </div>
+
+            <div class="projects-grid">
+                <article class="project-card">
+                    <div class="project-num">01</div>
+                    <img src="assests/project-8.png" alt="BelovedText" class="project-image">
+                    <div class="project-content">
+                        <h3 class="project-title">BelovedText</h3>
+                        <p class="project-desc">
+                            Free interactive greeting platform for creating personalized, animated wishes across 16+
+                            occasions. Users can interact with 3D candles, gift boxes, add photos, and include music for
+                            birthdays, anniversaries, and festivals.
+                        </p>
+                        <div class="project-tags">
+                            <span>HTML</span><span>CSS</span><span>JS</span><span>Tailwind</span><span>GSAP</span><span>Three.js</span>
+                        </div>
+                    </div>
+                    <a href="https://belovedtext.com/" target="_blank" class="project-link" aria-label="View project">
+                        <span>→</span>
+                    </a>
+                </article>
+
+                <article class="project-card">
+                    <div class="project-num">02</div>
+                    <img src="assests/project-9.webp" alt="MixCertificate" class="project-image">
+                    <div class="project-content">
+                        <h3 class="project-title">MixCertificate</h3>
+                        <p class="project-desc">
+                            Automated digital certificate management SaaS — bulk-generate
+                            credentials from CSV/Excel, QR verification, email delivery.
+                        </p>
+                        <div class="project-tags">
+                            <span>Node.js</span><span>Express</span><span>MongoDB</span><span>Fabric.js</span><span>EJS</span>
+                        </div>
+                    </div>
+                    <a href="https://app.mixcertificate.com/login" target="_blank" class="project-link"
+                        aria-label="View project">
+                        <span>→</span>
+                    </a>
+                </article>
+
+                <article class="project-card">
+                    <div class="project-num">03</div>
+                    <img src="assests/project-4.png" alt="Pinterest Clone" class="project-image">
+                    <div class="project-content">
+                        <h3 class="project-title">Pinterest Clone</h3>
+                        <p class="project-desc">
+                            Full-stack Pinterest clone — create, share, and explore visual content
+                            through a user-friendly interface.
+                        </p>
+                        <div class="project-tags">
+                            <span>HTML</span><span>CSS</span><span>JS</span><span>Node.js</span><span>Express</span><span>MongoDB</span>
+                        </div>
+                    </div>
+                    <a href="https://pinterest-clone-seven-delta.vercel.app/" target="_blank" class="project-link"
+                        aria-label="View project">
+                        <span>→</span>
+                    </a>
+                </article>
+
+                <article class="project-card">
+                    <div class="project-num">04</div>
+                    <img src="assests/project-5.png" alt="Gizmodotech Blog" class="project-image">
+                    <div class="project-content">
+                        <h3 class="project-title">Gizmodotech Blog</h3>
+                        <p class="project-desc">
+                            Comprehensive tech blog with in-depth reviews, latest news and
+                            articles on gadgets, mobile trends and AI.
+                        </p>
+                        <div class="project-tags">
+                            <span>WordPress</span>
+                        </div>
+                    </div>
+                    <a href="https://gizmodotech.com/" target="_blank" class="project-link" aria-label="View project">
+                        <span>↗</span>
+                    </a>
+                </article>
+
+                <article class="project-card">
+                    <div class="project-num">05</div>
+                    <img src="assests/project-6.png" alt="Utilfix" class="project-image">
+                    <div class="project-content">
+                        <h3 class="project-title">Utilfix</h3>
+                        <p class="project-desc">
+                            Utility and tool solutions platform — comparisons and reviews
+                            to help users find the best products.
+                        </p>
+                        <div class="project-tags">
+                            <span>Next.js</span>
+                        </div>
+                    </div>
+                    <a href="https://tolz-rk-rohit-27s-projects.vercel.app/" target="_blank" class="project-link"
+                        aria-label="View project">
+                        <span>→</span>
+                    </a>
+                </article>
+
+                <article class="project-card">
+                    <div class="project-num">06</div>
+                    <img src="assests/project-1.jpeg" alt="MatchPlus" class="project-image">
+                    <div class="project-content">
+                        <h3 class="project-title">MatchPlus</h3>
+                        <p class="project-desc">
+                            Top digital marketing agency in Malaysia — strong online presence
+                            with innovative strategies for business growth.
+                        </p>
+                        <div class="project-tags">
+                            <span>WordPress</span>
+                        </div>
+                    </div>
+                    <a href="https://dev3.gizmodotech.com/" target="_blank" class="project-link"
+                        aria-label="View project">
+                        <span>→</span>
+                    </a>
+                </article>
+
+                <article class="project-card">
+                    <div class="project-num">07</div>
+                    <img src="assests/project-3.jpeg" alt="OnePlus Solution" class="project-image">
+                    <div class="project-content">
+                        <h3 class="project-title">OnePlus Solution</h3>
+                        <p class="project-desc">
+                            Top-notch digital marketing agency in Malaysia with unparalleled expertise and innovative
+                            strategies for your business goals.
+                        </p>
+                        <div class="project-tags">
+                            <span>WordPress</span>
+                        </div>
+                    </div>
+                    <a href="https://www.1plussolution.com/" target="_blank" class="project-link"
+                        aria-label="View project">
+                        <span>→</span>
+                    </a>
+                </article>
+
+                <article class="project-card">
+                    <div class="project-num">08</div>
+                    <img src="assests/project-7.png" alt="Sm Hospital" class="project-image">
+                    <div class="project-content">
+                        <h3 class="project-title">Sm Hospital</h3>
+                        <p class="project-desc">
+                            Leading with Compassion in Gynecology & Pediatrics, dedicated to empowering women’s health
+                            and nurturing the growth of every child.
+                        </p>
+                        <div class="project-tags">
+                            <span>WordPress</span>
+                        </div>
+                    </div>
+                    <a href="https://dev2.gizmodotech.com/" target="_blank" class="project-link"
+                        aria-label="View project">
+                        <span>→</span>
+                    </a>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="section contact">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-tag">
+                    <span class="tag-number">04</span>
+                    <span>GET IN TOUCH</span>
+                </div>
+                <h2 class="section-title">
+                    Let's build<br><span class="highlight">something cool</span>
+                </h2>
+            </div>
+
+            <div class="contact-grid">
+                <div class="contact-info">
+                    <p class="contact-lead">
+                        Have a question or just want to say hi? Drop me a line — I'll get back to you soon.
+                    </p>
+
+                    <div class="contact-item">
+                        <div class="contact-label">EMAIL</div>
+                        <a href="mailto:rk27rohit@gmail.com" class="contact-value">rk27rohit@gmail.com</a>
+                    </div>
+
+                    <div class="contact-item">
+                        <div class="contact-label">LOCATION</div>
+                        <div class="contact-value">India</div>
+                    </div>
+
+                    <div class="contact-item">
+                        <div class="contact-label">SOCIALS</div>
+                        <div class="contact-socials">
+                            <a href="https://github.com/rk-rohit-27" target="_blank" class="social-link">GitHub</a>
+                            <a href="https://www.linkedin.com/in/rohit-kumar-85a9a9234/" target="_blank" class="social-link">LinkedIn</a>
+                        </div>
+                    </div>
+                </div>
+
+                <form class="contact-form" id="contactForm" action="https://formsubmit.co/rk27rohit@gmail.com" method="POST">
+                    <div class="form-group">
+                        <label for="name">NAME</label>
+                        <input type="text" id="name" name="name" required placeholder="Your name">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">EMAIL</label>
+                        <input type="email" id="email" name="email" required placeholder="your@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="message">MESSAGE</label>
+                        <textarea id="message" name="message" rows="5" required
+                            placeholder="Tell me about your project..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">
+                        <span>SEND MESSAGE</span>
+                        <span class="btn-arrow">→</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-inner">
+                <div class="footer-big">
+                    <span>LET'S</span>
+                    <span class="highlight">TALK</span>
+                </div>
+                <a href="mailto:rk27rohit@gmail.com" class="footer-email">rk27rohit@gmail.com</a>
+                <div class="footer-bottom">
+                    <span>© 2026 Made by Rohit.</span>
+                    <span>Built with ❤️ & code</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
