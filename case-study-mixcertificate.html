@@ -1,0 +1,1181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MixCertificate Case Study | Rohit Kumar</title>
+  <meta name="description" content="A product engineering case study for the MixCertificate design editor, covering custom selection, smart guides, history, multi-page design, dynamic data, certificate verification and editable AI generation.">
+  <link rel="stylesheet" href="case-study.css">
+  <style>
+    /* MixCertificate Case Study Visuals — harmonized with case-study.css */
+    .mc-stats {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    /* Interactive-style Editor Visual */
+    .mc-app {
+      margin-top: 56px;
+      border: 1px solid var(--line);
+      background: #171c18;
+      color: var(--ink);
+      overflow: hidden;
+    }
+    .mc-topbar {
+      height: 50px;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      font: 500 11px var(--mono);
+    }
+    .mc-top-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .mc-chip {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      padding: 6px 10px;
+      font: 500 10px var(--mono);
+    }
+    .mc-chip.primary {
+      background: var(--lime);
+      border-color: var(--ink);
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .mc-body {
+      display: grid;
+      grid-template-columns: 74px 220px 1fr;
+      min-height: 490px;
+    }
+    .mc-rail {
+      background: #171c18;
+      color: #b7c0b8;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mc-rail-item {
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 9px;
+      line-height: 1.25;
+      border: 1px solid transparent;
+    }
+    .mc-rail-item.active {
+      background: #232a24;
+      color: var(--lime);
+      border-color: rgba(199, 255, 72, 0.25);
+    }
+    .mc-rail-icon {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+    .mc-panel {
+      background: #202621;
+      color: #f6f6f2;
+      padding: 16px;
+      border-left: 1px solid #2e362f;
+    }
+    .mc-panel h4 {
+      font: 500 11px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #b7c0b8;
+      margin: 0 0 14px;
+    }
+    .mc-panel-card {
+      background: #29312a;
+      border: 1px solid #39443b;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      color: #e9ece7;
+    }
+    .mc-stage {
+      background: #e6e7e2;
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      padding: 46px 32px;
+    }
+    .mc-ruler-x,
+    .mc-ruler-y {
+      position: absolute;
+      background: var(--card);
+      z-index: 2;
+    }
+    .mc-ruler-x {
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 18px;
+      border-bottom: 1px solid var(--line);
+      background: repeating-linear-gradient(90deg, #fff 0 19px, #c2c8c0 20px);
+    }
+    .mc-ruler-y {
+      left: 0;
+      top: 18px;
+      bottom: 0;
+      width: 18px;
+      border-right: 1px solid var(--line);
+      background: repeating-linear-gradient(#fff 0 19px, #c2c8c0 20px);
+    }
+    .mc-guide-v {
+      position: absolute;
+      left: 50%;
+      top: 18px;
+      bottom: 0;
+      width: 1px;
+      background: var(--coral);
+      opacity: 0.7;
+    }
+    .mc-guide-h {
+      position: absolute;
+      top: 50%;
+      left: 18px;
+      right: 0;
+      height: 1px;
+      background: var(--coral);
+      opacity: 0.7;
+    }
+    .mc-distance {
+      position: absolute;
+      right: 18%;
+      top: 29%;
+      background: var(--coral);
+      color: #fff;
+      padding: 3px 7px;
+      font: 500 9px var(--mono);
+      z-index: 3;
+    }
+    .mc-sheet {
+      width: min(88%, 560px);
+      aspect-ratio: 1.414 / 1;
+      background: #fffaf3;
+      border: 1px solid #b8bdb5;
+      box-shadow: 0 18px 40px rgba(17, 21, 18, 0.12);
+      position: relative;
+      padding: 32px 28px;
+      text-align: center;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .mc-sheet::before,
+    .mc-sheet::after {
+      content: "";
+      position: absolute;
+      width: 160px;
+      height: 160px;
+      border: 18px solid #1f5c4d;
+      opacity: 0.12;
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
+    .mc-sheet::before { left: -110px; top: -110px; }
+    .mc-sheet::after { right: -110px; bottom: -110px; }
+    .mc-sheet-kicker {
+      font: 500 9px var(--mono);
+      letter-spacing: 0.16em;
+      color: var(--muted);
+    }
+    .mc-sheet-title {
+      font-family: var(--serif);
+      font-size: 34px;
+      line-height: 1;
+      margin: 12px 0 8px;
+      color: var(--ink);
+    }
+    .mc-sheet p {
+      margin: 4px 0;
+      font-size: 12px;
+      color: var(--text);
+    }
+    .mc-sheet-name {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 28px;
+      margin: 8px auto;
+      padding: 3px 16px;
+      display: inline-block;
+      color: var(--ink);
+    }
+    .mc-selector {
+      position: absolute;
+      left: 24%;
+      right: 24%;
+      top: 41%;
+      height: 58px;
+      border: 1.5px solid #2563eb;
+      pointer-events: none;
+    }
+    .mc-handle {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      background: #fff;
+      border: 1.5px solid #2563eb;
+    }
+    .mc-handle.tl { left: -5px; top: -5px; }
+    .mc-handle.tr { right: -5px; top: -5px; }
+    .mc-handle.bl { left: -5px; bottom: -5px; }
+    .mc-handle.br { right: -5px; bottom: -5px; }
+    .mc-handle.rot {
+      left: 50%;
+      top: -30px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+    }
+    .mc-rot-line {
+      position: absolute;
+      width: 1px;
+      height: 22px;
+      background: #2563eb;
+      left: 50%;
+      top: -22px;
+    }
+    .mc-qr {
+      width: 56px;
+      height: 56px;
+      margin: 12px auto 0;
+      border: 1px solid var(--ink);
+      background:
+        conic-gradient(from 90deg at 30% 30%, #111512 0 25%, transparent 0 50%, #111512 0 75%, transparent 0),
+        repeating-linear-gradient(90deg, #111512 0 4px, transparent 4px 8px),
+        repeating-linear-gradient(#111512 0 4px, transparent 4px 8px);
+      background-size: 100% 100%, 100% 100%, 100% 100%;
+      opacity: 0.85;
+    }
+    .mc-bottom {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      z-index: 3;
+    }
+    .mc-bottom span {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 5px 9px;
+      font: 500 9px var(--mono);
+      color: var(--ink);
+    }
+
+    /* Section spacing & grids */
+    .mc-section-alt {
+      border-top: 1px solid var(--line);
+    }
+    .mc-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 46px;
+    }
+    .mc-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 46px;
+    }
+
+    /* Multi-page strip */
+    .mc-page {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+    }
+    .mc-page.active {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 1px var(--ink);
+    }
+    .mc-page-tag {
+      display: inline-block;
+      width: max-content;
+      margin-bottom: 12px;
+      padding: 4px 8px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      font: 500 9px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .mc-page.active .mc-page-tag {
+      background: var(--lime);
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+    .mc-page-preview {
+      aspect-ratio: 1.414 / 1;
+      background: linear-gradient(135deg, rgba(199, 255, 72, 0.14), transparent 45%), #fffaf3;
+      border: 1px solid var(--line);
+      position: relative;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .mc-page-preview::before {
+      content: "";
+      position: absolute;
+      inset: 15%;
+      border: 1.5px solid #1f5c4d;
+    }
+    .mc-page-preview::after {
+      content: "CERTIFICATE";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font: 500 8px var(--mono);
+      letter-spacing: 0.12em;
+      color: var(--ink);
+    }
+    .mc-page:nth-child(2) .mc-page-preview::before { border-color: #2563eb; }
+    .mc-page:nth-child(3) .mc-page-preview::before { border-color: #7c3aed; }
+    .mc-page:nth-child(4) .mc-page-preview::before { border-color: var(--coral); }
+    .mc-page strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+    .mc-page p {
+      margin: 0;
+      color: var(--text);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    /* Dynamic Data Table + Live Sheet */
+    .mc-data-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 28px;
+      align-items: start;
+      margin-top: 46px;
+    }
+    .mc-table-wrap {
+      border: 1px solid var(--line);
+      background: var(--card);
+      overflow-x: auto;
+    }
+    .mc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font: 11px var(--mono);
+    }
+    .mc-table th,
+    .mc-table td {
+      border-bottom: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      padding: 12px 14px;
+      text-align: left;
+    }
+    .mc-table th:last-child,
+    .mc-table td:last-child {
+      border-right: 0;
+    }
+    .mc-table tr:last-child td {
+      border-bottom: 0;
+    }
+    .mc-table th {
+      background: var(--lime);
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .mc-sheet-static {
+      width: 100%;
+      margin-top: 16px;
+    }
+
+    /* Bulk Generation Time + Architecture */
+    .mc-time {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 20px;
+      align-items: center;
+      margin-top: 46px;
+    }
+    .mc-time-card {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 28px;
+    }
+    .mc-time-card small {
+      display: block;
+      font: 500 10px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .mc-time-card strong {
+      display: block;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: 72px;
+      line-height: 0.92;
+      margin: 14px 0 10px;
+      letter-spacing: -0.04em;
+    }
+    .mc-time-card.new {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #f6f6f2;
+    }
+    .mc-time-card.new small {
+      color: var(--lime);
+    }
+    .mc-time-card.new strong {
+      color: var(--lime);
+    }
+    .mc-time-card span {
+      font-size: 13px;
+      color: inherit;
+      opacity: 0.82;
+    }
+    .mc-time-arrow {
+      font: 700 24px var(--mono);
+      color: var(--coral);
+    }
+    .mc-architecture {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+    .mc-node {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 18px;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .mc-node span {
+      font: 500 10px var(--mono);
+      color: var(--coral);
+    }
+    .mc-node strong {
+      font-size: 15px;
+      margin: 10px 0 4px;
+    }
+    .mc-node small {
+      font-size: 12px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .mc-arrow {
+      font: 700 18px var(--mono);
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* QR Verification Flow */
+    .mc-verify-flow {
+      display: grid;
+      grid-template-columns: 1fr 48px 1fr;
+      gap: 16px;
+      align-items: stretch;
+      margin-top: 46px;
+    }
+    .mc-verify-card {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+    }
+    .mc-verify-card .num {
+      font: 500 10px var(--mono);
+      color: var(--coral);
+      letter-spacing: 0.06em;
+    }
+    .mc-verify-card h3 {
+      margin: 14px 0 8px;
+      font-size: 18px;
+    }
+    .mc-verify-card p {
+      margin: 0;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .mc-qr-real {
+      width: 136px;
+      height: 136px;
+      margin: 26px auto 10px;
+      padding: 10px;
+      background: #fff;
+      border: 1px solid var(--ink);
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+      grid-template-rows: repeat(11, 1fr);
+      gap: 1px;
+    }
+    .mc-qr-real i { background: transparent; }
+    .mc-qr-real i.on { background: var(--ink); }
+    .mc-qr-label {
+      text-align: center;
+      font: 500 10px var(--mono);
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .mc-verify-arrow {
+      display: grid;
+      place-items: center;
+      font: 700 22px var(--mono);
+      color: var(--coral);
+    }
+    .mc-verify-screen {
+      margin-top: 20px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      padding: 20px;
+    }
+    .mc-verify-screen-head {
+      font: 500 10px var(--mono);
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+    .mc-verified {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--lime);
+      border: 1px solid var(--ink);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      font-weight: 700;
+      margin: 16px auto 10px;
+    }
+    .mc-verify-screen h4 {
+      margin: 0;
+      text-align: center;
+      font-size: 16px;
+    }
+    .mc-verify-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .mc-verify-meta div {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .mc-verify-meta strong {
+      display: block;
+      font: 500 9px var(--mono);
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.05em;
+    }
+
+    /* AI Section */
+    .mc-ai-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 16px;
+      margin-top: 46px;
+    }
+    .mc-ai-panel {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 24px;
+    }
+    .mc-prompt {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      padding: 16px;
+      font: 12px/1.65 var(--mono);
+      color: var(--ink);
+      margin: 14px 0;
+    }
+    .mc-ai-types {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .mc-ai-type {
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .mc-ai-btn {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 12px 16px;
+      background: var(--lime);
+      border: 1px solid var(--ink);
+      font: 700 11px var(--mono);
+      text-transform: uppercase;
+    }
+    .mc-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .mc-preview {
+      aspect-ratio: 1.3 / 1;
+      background: #fffaf3;
+      border: 1px solid var(--line);
+      position: relative;
+    }
+    .mc-preview::before {
+      content: "";
+      position: absolute;
+      inset: 16%;
+      border: 1.5px solid #1f5c4d;
+      opacity: 0.65;
+    }
+    .mc-preview::after {
+      content: "PREVIEW";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font: 500 8px var(--mono);
+      letter-spacing: 0.12em;
+      color: var(--ink);
+    }
+    .mc-preview:nth-child(2)::before { border-color: #7c3aed; }
+    .mc-preview:nth-child(3)::before { border-color: #b45309; }
+    .mc-preview:nth-child(4)::before { border-color: #be123c; }
+    .mc-preview:nth-child(5)::before { border-color: #2563eb; }
+    .mc-preview:nth-child(6)::before { border-color: var(--ink); }
+    .mc-ai-note {
+      margin: 14px 0 0;
+      font-size: 12px;
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    /* Takeaway Box */
+    .mc-takeaway {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 36px;
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .mc-takeaway-num {
+      font-family: var(--serif);
+      font-size: 72px;
+      line-height: 0.85;
+      color: var(--coral);
+    }
+    .mc-takeaway h2 {
+      font-size: 46px;
+      margin: 10px 0 14px;
+    }
+    .mc-takeaway p {
+      margin: 0;
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.8;
+      max-width: 760px;
+    }
+
+    @media (max-width: 960px) {
+      .mc-body { grid-template-columns: 62px 1fr; }
+      .mc-panel { display: none; }
+      .mc-stats,
+      .mc-grid-4,
+      .mc-data-grid,
+      .mc-ai-grid { grid-template-columns: 1fr 1fr; }
+      .mc-architecture { grid-template-columns: 1fr; }
+      .mc-arrow { transform: rotate(90deg); }
+    }
+    @media (max-width: 700px) {
+      .mc-stats,
+      .mc-grid-2,
+      .mc-grid-4,
+      .mc-data-grid,
+      .mc-time,
+      .mc-verify-flow,
+      .mc-ai-grid,
+      .mc-takeaway { grid-template-columns: 1fr; }
+      .mc-body { grid-template-columns: 1fr; min-height: 360px; }
+      .mc-rail { display: none; }
+      .mc-stage { padding: 36px 18px 54px; }
+      .mc-sheet-title { font-size: 26px; }
+      .mc-sheet-name { font-size: 22px; }
+      .mc-time-arrow,
+      .mc-verify-arrow { transform: rotate(90deg); justify-self: center; }
+      .mc-time-card strong { font-size: 52px; }
+      .mc-takeaway { padding: 24px; }
+      .mc-takeaway h2 { font-size: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell nav">
+    <a class="brand" href="index.html">rohit<span>.</span></a>
+    <a class="back" href="index.html#work">← Back to work</a>
+    <a class="live" href="https://mixcertificate.com/" target="_blank" rel="noopener">Visit live site ↗</a>
+  </header>
+
+  <main>
+    <section class="shell hero">
+      <p class="eyebrow">Case study 02 / MixCertificate.com · SaaS · Full-stack</p>
+      <h1>A full certificate design and <em>generation experience.</em></h1>
+      <p class="lead">MixCertificate needed more than a basic certificate maker. I built the core editing experience, multi-page design tools, smart positioning, CSV-driven bulk generation, certificate verification, AI-assisted design and the workflows that make all of those features feel like one product.</p>
+
+      <div class="mc-app" aria-label="Illustration of the MixCertificate editor based on the implemented interface">
+        <div class="mc-topbar">
+          <span>MixCertificate Editor</span>
+          <div class="mc-top-actions">
+            <span class="mc-chip">Preview</span>
+            <span class="mc-chip">CSV</span>
+            <span class="mc-chip primary">Save Design</span>
+          </div>
+        </div>
+        <div class="mc-body">
+          <aside class="mc-rail" aria-label="Editor tool rail">
+            <div class="mc-rail-item active"><span class="mc-rail-icon">◇</span>Elements</div>
+            <div class="mc-rail-item"><span class="mc-rail-icon">T</span>Text</div>
+            <div class="mc-rail-item"><span class="mc-rail-icon">▧</span>Photos</div>
+            <div class="mc-rail-item"><span class="mc-rail-icon">↯</span>Dynamic</div>
+            <div class="mc-rail-item"><span class="mc-rail-icon">↑</span>Uploads</div>
+            <div class="mc-rail-item"><span class="mc-rail-icon">✎</span>Signature</div>
+            <div class="mc-rail-item"><span class="mc-rail-icon">B</span>Brand</div>
+            <div class="mc-rail-item"><span class="mc-rail-icon">QR</span>QR Code</div>
+            <div class="mc-rail-item"><span class="mc-rail-icon">{}</span>Variables</div>
+          </aside>
+          <aside class="mc-panel">
+            <h4>Elements</h4>
+            <div class="mc-panel-card">Shapes and lines</div>
+            <div class="mc-panel-card">Text combinations</div>
+            <div class="mc-panel-card">Badges and icons</div>
+            <div class="mc-panel-card">Tables</div>
+            <div class="mc-panel-card">AI generated assets</div>
+          </aside>
+          <div class="mc-stage">
+            <div class="mc-ruler-x"></div>
+            <div class="mc-ruler-y"></div>
+            <div class="mc-guide-v"></div>
+            <div class="mc-guide-h"></div>
+            <div class="mc-distance">24 px</div>
+            <div class="mc-sheet">
+              <div class="mc-sheet-kicker">CERTIFICATE OF ACHIEVEMENT</div>
+              <div class="mc-sheet-title">Certificate</div>
+              <p>Presented to</p>
+              <div class="mc-sheet-name">{{recipient_name}}</div>
+              <p>for completing {{course_name}}</p>
+              <div class="mc-qr"></div>
+              <div class="mc-selector">
+                <div class="mc-rot-line"></div>
+                <i class="mc-handle tl"></i>
+                <i class="mc-handle tr"></i>
+                <i class="mc-handle bl"></i>
+                <i class="mc-handle br"></i>
+                <i class="mc-handle rot"></i>
+              </div>
+            </div>
+            <div class="mc-bottom">
+              <span>−</span>
+              <span>63%</span>
+              <span>+</span>
+              <span>Fit</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell stats mc-stats">
+      <article><strong>Editor</strong><span>Custom design tools</span></article>
+      <article><strong>Editing</strong><span>Undo + Redo</span></article>
+      <article><strong>Pages</strong><span>Multi-page projects</span></article>
+      <article><strong>AI Design</strong><span>Editable on canvas</span></article>
+    </section>
+
+    <section id="editor" class="shell section">
+      <div class="section-head">
+        <p class="eyebrow">01 / Design editor</p>
+        <h2>A full certificate design tool, <em>not a basic template editor.</em></h2>
+      </div>
+      <p class="body-copy">The goal was simple: let users design certificates without fighting the editor. Users can zoom in and out, work with different certificate sizes, select one or many elements, crop images, edit text and position objects with much finer control than a basic template editor. I also built a custom selection experience with resize handles, rotation controls, multi-select and visual feedback so editing feels cleaner and more precise.</p>
+      <div class="mc-grid-2">
+        <article class="feature">
+          <span>01</span>
+          <h3>Smooth zoom and fit</h3>
+          <p>The canvas can fit itself to the workspace or zoom in for detailed editing without changing the actual certificate size.</p>
+        </article>
+        <article class="feature">
+          <span>02</span>
+          <h3>Custom selection controls</h3>
+          <p>Clear resize handles, rotation controls and selection borders make it easier to work with text, images and other objects.</p>
+        </article>
+        <article class="feature">
+          <span>03</span>
+          <h3>Multi-select</h3>
+          <p>Users can select several objects together and move or transform them as a group.</p>
+        </article>
+        <article class="feature">
+          <span>04</span>
+          <h3>Rulers and positioning</h3>
+          <p>Rulers and positioning aids help users place elements more accurately.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="shell section mc-section-alt">
+      <div class="section-head">
+        <p class="eyebrow">02 / Smart geometry</p>
+        <h2>Designing should feel precise.<br><em>Not like pixel guessing.</em></h2>
+      </div>
+      <div class="feature-grid">
+        <article class="feature">
+          <span>01</span>
+          <h3>Alignment guides</h3>
+          <p>Guides appear while objects move so users can line up edges and centres without doing it by eye.</p>
+        </article>
+        <article class="feature">
+          <span>02</span>
+          <h3>Smart snapping</h3>
+          <p>Elements snap into useful positions when they get close to other objects or alignment points.</p>
+        </article>
+        <article class="feature">
+          <span>03</span>
+          <h3>Spacing measurements</h3>
+          <p>Spacing indicators make it easier to keep gaps between design elements consistent.</p>
+        </article>
+        <article class="feature">
+          <span>04</span>
+          <h3>Angle snapping</h3>
+          <p>Rotation snaps to useful angles so users can make cleaner layouts faster.</p>
+        </article>
+        <article class="feature">
+          <span>05</span>
+          <h3>Responsive object scaling</h3>
+          <p>Objects and text stay visually consistent when the certificate size or workspace changes.</p>
+        </article>
+        <article class="feature">
+          <span>06</span>
+          <h3>More editing tools</h3>
+          <p>The editor also supports cropping, image flipping, centring, curved text, uploads, signatures, tables, variables and dynamic assets.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="shell section mc-section-alt">
+      <div class="section-head">
+        <p class="eyebrow">03 / Undo and redo</p>
+        <h2>Users can experiment freely.<br><em>Undo and redo keep the work safe.</em></h2>
+      </div>
+      <p class="body-copy">I built a reliable undo and redo experience so users can make changes, try ideas and recover earlier edits without losing their work. The history system tracks meaningful design changes across moving, resizing, adding and removing objects while keeping the editing experience responsive.</p>
+      <div class="mc-grid-2">
+        <article class="feature">
+          <span>UNDO</span>
+          <h3>Go back when an edit does not work.</h3>
+          <p>Moving, resizing, adding and removing elements can be reversed without forcing the user to rebuild the design.</p>
+        </article>
+        <article class="feature">
+          <span>REDO</span>
+          <h3>Move forward again without losing the path.</h3>
+          <p>Users can compare different ideas and recover changes they decide to bring back.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="shell section mc-section-alt">
+      <div class="section-head">
+        <p class="eyebrow">04 / Multi-page</p>
+        <h2>Multi-page certificates.<br><em>One project, several designed pages.</em></h2>
+      </div>
+      <p class="body-copy">Each page keeps its own design and editing history. Users can add pages, duplicate them, delete them, reorder them and switch between them while keeping each page editable. That makes it possible to create front and back certificates or multi-page designs inside the same project.</p>
+      <div class="mc-grid-4">
+        <article class="mc-page active">
+          <span class="mc-page-tag">Active page</span>
+          <div class="mc-page-preview"></div>
+          <strong>Front certificate</strong>
+          <p>Edit the main certificate page with its own objects, text and layout.</p>
+        </article>
+        <article class="mc-page">
+          <span class="mc-page-tag">Page 2</span>
+          <div class="mc-page-preview"></div>
+          <strong>Back page</strong>
+          <p>Add a second designed page without leaving the same project.</p>
+        </article>
+        <article class="mc-page">
+          <span class="mc-page-tag">Duplicate</span>
+          <div class="mc-page-preview"></div>
+          <strong>Reuse a layout</strong>
+          <p>Duplicate an existing page, then change only what is needed.</p>
+        </article>
+        <article class="mc-page">
+          <span class="mc-page-tag">Edit safely</span>
+          <div class="mc-page-preview"></div>
+          <strong>Undo and redo per page</strong>
+          <p>Each page keeps its own editing history while users move between pages.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="shell section mc-section-alt">
+      <div class="section-head">
+        <p class="eyebrow">05 / Dynamic data</p>
+        <h2>The design stays fixed.<br><em>The recipient data moves through it.</em></h2>
+      </div>
+      <div class="mc-data-grid">
+        <div>
+          <p class="body-copy" style="margin:0">Variables are first-class objects inside the editor. Users can drag variables onto the canvas, and the design stores the variable name and tag with the object. I also built CSV template generation from the variables already present in the design, so the data file follows the certificate instead of forcing the user to guess column names.</p>
+          <p class="body-copy" style="margin:20px 0 0">During bulk generation, recipient data replaces the placeholders while the original fonts, object properties and layout are preserved. Dynamic images and QR elements can be swapped with recipient-specific content during the same generation flow.</p>
+        </div>
+        <div>
+          <div class="mc-table-wrap">
+            <table class="mc-table">
+              <thead>
+                <tr>
+                  <th>var_name</th>
+                  <th>var_course</th>
+                  <th>var_certificate_id</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Riya Sharma</td>
+                  <td>UI Design</td>
+                  <td>MC10281</td>
+                </tr>
+                <tr>
+                  <td>Arjun Mehta</td>
+                  <td>React Development</td>
+                  <td>MC10282</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="mc-sheet mc-sheet-static">
+            <div class="mc-sheet-kicker">CERTIFICATE OF ACHIEVEMENT</div>
+            <div class="mc-sheet-title">Certificate</div>
+            <p>Presented to</p>
+            <div class="mc-sheet-name">Riya Sharma</div>
+            <p>for completing UI Design</p>
+            <div class="mc-qr"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell section mc-section-alt">
+      <div class="section-head">
+        <p class="eyebrow">06 / Bulk generation</p>
+        <h2>The biggest win was not visual.<br><em>It was time.</em></h2>
+      </div>
+      <p class="body-copy">In my tested workflow, the earlier generation path could take about 20 minutes for roughly 14 to 16 certificates. After rebuilding the architecture, around 15 to 20 certificates took about 2 to 3 minutes. The exact time still depends on design complexity and the environment.</p>
+      <div class="mc-time">
+        <div class="mc-time-card">
+          <small>Earlier workflow</small>
+          <strong>~20</strong>
+          <span>minutes for roughly 14 to 16 certificates</span>
+        </div>
+        <div class="mc-time-arrow">→</div>
+        <div class="mc-time-card new">
+          <small>Rebuilt workflow</small>
+          <strong>2 to 3</strong>
+          <span>minutes for around 15 to 20 certificates in my test</span>
+        </div>
+      </div>
+      <div class="mc-architecture">
+        <div class="mc-node">
+          <span>01</span>
+          <strong>Read CSV</strong>
+          <small>Recipient rows enter the process.</small>
+        </div>
+        <div class="mc-arrow">→</div>
+        <div class="mc-node">
+          <span>02</span>
+          <strong>Resolve variables</strong>
+          <small>Tags map to row data.</small>
+        </div>
+        <div class="mc-arrow">→</div>
+        <div class="mc-node">
+          <span>03</span>
+          <strong>Preserve design</strong>
+          <small>Fonts and object geometry stay intact.</small>
+        </div>
+        <div class="mc-arrow">→</div>
+        <div class="mc-node">
+          <span>04</span>
+          <strong>Export recipient</strong>
+          <small>Certificate-specific data and QR are rendered.</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell section mc-section-alt">
+      <div class="section-head">
+        <p class="eyebrow">07 / QR verification</p>
+        <h2>Every certificate can carry <em>its own verification QR.</em></h2>
+      </div>
+      <div class="mc-verify-flow">
+        <article class="mc-verify-card">
+          <span class="num">DESIGN TIME</span>
+          <h3>Add a QR placeholder</h3>
+          <p>The user places the QR element exactly where it belongs in the certificate design. It stays editable like the rest of the layout.</p>
+          <div class="mc-qr-real" aria-label="QR placeholder visual">
+            <i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i>
+            <i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i>
+            <i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i>
+            <i></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i>
+            <i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i>
+            <i></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i>
+            <i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i>
+            <i></i><i></i><i></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i>
+            <i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i>
+            <i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i>
+            <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i>
+          </div>
+          <div class="mc-qr-label">QR PLACEHOLDER</div>
+        </article>
+
+        <div class="mc-verify-arrow">→</div>
+
+        <article class="mc-verify-card">
+          <span class="num">AFTER GENERATION</span>
+          <h3>It becomes a unique verification QR</h3>
+          <p>Each generated certificate can point to its own verification page. A scan takes the viewer from the printed certificate to the matching record.</p>
+          <div class="mc-verify-screen">
+            <div class="mc-verify-screen-head">MIXCERTIFICATE / VERIFY</div>
+            <div class="mc-verified">✓</div>
+            <h4>Certificate verified</h4>
+            <div class="mc-verify-meta">
+              <div><strong>RECIPIENT</strong>Riya Sharma</div>
+              <div><strong>CERTIFICATE ID</strong>MC10281</div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="shell section mc-section-alt">
+      <div class="section-head">
+        <p class="eyebrow">08 / AI inside the editor</p>
+        <h2>AI can create the starting point.<br><em>The user can still edit the result.</em></h2>
+      </div>
+      <p class="body-copy">I integrated AI for both complete certificate designs and individual design assets. Users can generate complete certificate ideas or create individual backgrounds, icons, frames and decorative shapes. The important part is that the result can be added to the editor and changed afterward instead of being locked into one flat image. Users can also generate several certificate concepts at once, compare the previews and open the one they want directly in the editor.</p>
+      <div class="mc-ai-grid">
+        <div class="mc-ai-panel">
+          <p class="eyebrow">AI design brief</p>
+          <div class="mc-prompt">Create a premium completion certificate. Keep the recipient name editable. Include a formal frame, room for a signature and a verification QR.</div>
+          <div class="mc-ai-types">
+            <div class="mc-ai-type">Background</div>
+            <div class="mc-ai-type">Editable SVG Icons</div>
+            <div class="mc-ai-type">Frames</div>
+            <div class="mc-ai-type">Shapes</div>
+          </div>
+          <span class="mc-ai-btn">Generate designs →</span>
+        </div>
+        <div class="mc-ai-panel">
+          <p class="eyebrow">Design previews</p>
+          <div class="mc-preview-grid">
+            <div class="mc-preview"></div>
+            <div class="mc-preview"></div>
+            <div class="mc-preview"></div>
+            <div class="mc-preview"></div>
+            <div class="mc-preview"></div>
+            <div class="mc-preview"></div>
+          </div>
+          <p class="mc-ai-note">Compare generated concepts, choose one and continue editing every part of it.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell section mc-section-alt">
+      <div class="section-head">
+        <p class="eyebrow">09 / Core features</p>
+        <h2>The final product combines <em>design, automation and verification.</em></h2>
+      </div>
+      <div class="mc-grid-4">
+        <article class="feature">
+          <span>01</span>
+          <h3>Precision editing</h3>
+          <p>Custom selection, resizing, rotation, multi-select and more precise object control.</p>
+        </article>
+        <article class="feature">
+          <span>02</span>
+          <h3>Smart layout tools</h3>
+          <p>Alignment guides, spacing measurements, smart snapping and angle control.</p>
+        </article>
+        <article class="feature">
+          <span>03</span>
+          <h3>Flexible canvas</h3>
+          <p>Different document sizes, smooth zoom, fit to screen and rulers.</p>
+        </article>
+        <article class="feature">
+          <span>04</span>
+          <h3>Undo and redo</h3>
+          <p>Users can move backward and forward through meaningful design changes.</p>
+        </article>
+        <article class="feature">
+          <span>05</span>
+          <h3>Multi-page designs</h3>
+          <p>Add, duplicate, reorder and edit several certificate pages in one project.</p>
+        </article>
+        <article class="feature">
+          <span>06</span>
+          <h3>CSV personalization</h3>
+          <p>Use variables in the design and replace them with real recipient data from CSV or Excel.</p>
+        </article>
+        <article class="feature">
+          <span>07</span>
+          <h3>Certificate verification</h3>
+          <p>Generate a unique QR that opens the verification page for the certificate.</p>
+        </article>
+        <article class="feature">
+          <span>08</span>
+          <h3>AI-assisted design</h3>
+          <p>Generate certificate ideas and assets, then keep editing them inside the same product.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="shell section mc-section-alt">
+      <div class="mc-takeaway">
+        <span class="mc-takeaway-num">10</span>
+        <div>
+          <p class="eyebrow">What I took from the project</p>
+          <h2>The value came from making all of these features feel like one product.</h2>
+          <p>Zoom affects coordinates. Custom selection affects transformation. Multi-page designs affect history. AI output affects font loading and serialization. Variables affect generation. Certificate verification affects export. I had to treat those pieces as one editor architecture rather than a collection of buttons.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="result">
+      <div class="shell">
+        <p class="eyebrow">11 / Your product</p>
+        <h2>Design, personalisation and verification—<em>one product.</em></h2>
+        <p>If your product needs a custom editor, workflow automation, AI features or a more polished user experience, send me what you are building. I can tell you how I would approach it.</p>
+        <a class="button" href="https://mixcertificate.com/" target="_blank" rel="noopener">Visit MixCertificate ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell footer">
+    <span>© Rohit Kumar</span>
+    <a href="index.html">Back to portfolio ↑</a>
+  </footer>
+</body>
+</html>
